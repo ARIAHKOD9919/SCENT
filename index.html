@@ -1,0 +1,430 @@
+<!--
+Perfume Store - Single File Responsive Template
+Customize: replace placeholder images, product data, and brand text as needed.
+Features:
+- Responsive header with hamburger menu
+- Hero section with CTA
+- Product grid with filter and add-to-cart
+- Simple cart sidebar (client-side only)
+- Product detail modal
+- About, testimonials, newsletter, footer
+- Accessible and mobile-friendly
+
+To use: save as perfume-store.html and open in a browser.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aria fragrances — Shop </title>
+  <meta name="description" content="Elegant responsive perfume store template. Plug in your images and product data to get started.">
+  <style>
+    /* ---------- Base ---------- */
+    :root{
+      --accent: #b3507e;
+      --accent-2: #8f3b5e;
+      --muted: #6b6b6b;
+      --bg: #fbf9fa;
+      --card: #ffffff;
+      --glass: rgba(255,255,255,0.6);
+      --radius: 14px;
+      --shadow: 0 6px 18px rgba(20,20,20,0.06);
+      --max-width: 1200px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#fff 0%, #fbf6f8 100%);color:#222}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    .container{max-width:var(--max-width);margin:0 auto;padding:0 20px}
+
+    /* ---------- Header ---------- */
+    header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.6));backdrop-filter: blur(6px);border-bottom:1px solid rgba(0,0,0,0.04)}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px}
+    nav.desktop{display:flex;gap:18px;align-items:center}
+    .nav a{padding:8px 10px;border-radius:8px}
+    .nav a:hover{background:rgba(0,0,0,0.04)}
+
+    /* Cart icon */
+    .actions{display:flex;gap:12px;align-items:center}
+    .icon-btn{background:transparent;border:0;padding:8px;border-radius:10px;cursor:pointer}
+    .badge{background:var(--accent);color:white;padding:4px 8px;border-radius:999px;font-size:12px}
+
+    /* mobile nav */
+    .hamburger{display:none}
+
+    /* ---------- Hero ---------- */
+    .hero{display:grid;grid-template-columns:1fr 460px;gap:32px;align-items:center;padding:56px 0}
+    .hero-left h1{font-size:48px;margin:0 0 14px;line-height:1.02}
+    .hero-left p{color:var(--muted);margin:0 0 20px}
+    .cta{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;padding:14px 22px;border-radius:999px;border:0;cursor:pointer;font-weight:600}
+    .hero-right{border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.5));padding:18px}
+    .hero-product{display:flex;gap:14px;align-items:center}
+    .hero-product img{width:150px;border-radius:12px}
+    .price{font-weight:700;color:var(--accent-2)}
+
+    /* ---------- Product grid ---------- */
+    .section{padding:64px 0}
+    .section h2{margin:0 0 18px;font-size:22px}
+
+    .filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+    .filter{padding:8px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.06);cursor:pointer}
+    .filter.active{background:var(--accent);color:white;border-color:transparent}
+
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    .card{background:var(--card);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+    .card .img-wrap{height:200px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#f7eef4,#fff);display:flex;align-items:center;justify-content:center}
+    .card h3{margin:0;font-size:16px}
+    .card .meta{display:flex;justify-content:space-between;align-items:center}
+    .price-lg{font-weight:700;color:var(--accent-2)}
+    .add{background:var(--accent);color:white;padding:8px 12px;border-radius:10px;border:0;cursor:pointer}
+
+    /* ---------- Cart sidebar ---------- */
+    .cart-panel{position:fixed;right:18px;top:80px;width:360px;background:var(--card);border-radius:16px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,0.12);max-height:75vh;overflow:auto;transform:translateX(120%);transition:transform .28s ease;z-index:50}
+    .cart-panel.open{transform:translateX(0)}
+    .cart-item{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .cart-item img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+    .cart-actions{display:flex;gap:8px;align-items:center}
+
+    /* ---------- Modal ---------- */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:60;opacity:0;pointer-events:none;transition:opacity .18s}
+    .modal-backdrop.open{opacity:1;pointer-events:auto}
+    .modal{background:var(--card);border-radius:16px;max-width:920px;width:94%;padding:20px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+    /* ---------- Utility sections ---------- */
+    .about{display:flex;gap:24px;align-items:center}
+    .testimonial{background:linear-gradient(90deg, rgba(179,80,126,0.06), rgba(143,59,94,0.03));padding:18px;border-radius:12px}
+    .newsletter{display:flex;gap:12px}
+    .input{padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,0.06);flex:1}
+
+    footer{padding:28px 0;color:var(--muted)}
+
+    /* ---------- Responsive ---------- */
+    @media (max-width:1000px){
+      .grid{grid-template-columns:repeat(3,1fr)}
+      .hero{grid-template-columns:1fr 360px}
+    }
+    @media (max-width:820px){
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .hero{grid-template-columns:1fr}
+      .hero-right{order:-1}
+    }
+    @media (max-width:560px){
+      .nav a{display:none}
+      .hamburger{display:inline-flex}
+      nav.mobile{display:none}
+      .grid{grid-template-columns:1fr}
+      .hero-left h1{font-size:28px}
+      .hero{padding:28px 0}
+      .cart-panel{right:10px;left:10px;width:auto}
+      .modal{grid-template-columns:1fr}
+    }
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+    .flex{display:flex}
+    .center{align-items:center}
+    .gap-12{gap:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">AF</div>
+        <div>
+          <div style="font-weight:700">Aria fragrances</div>
+          <div style="font-size:12px;color:var(--muted)">Elegance bottled</div>
+        </div>
+      </div>
+
+      <nav class="desktop">
+        <a href="#home">Home</a>
+        <a href="#shop">Shop</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="actions">
+        <button class="icon-btn" title="Search" aria-label="Search" onclick="document.getElementById('search').focus()">🔍</button>
+        <button class="icon-btn" id="cartBtn" aria-haspopup="dialog" title="Open cart">🛍️ <span id="cartCount" class="badge" style="display:none">0</span></button>
+        <button class="hamburger icon-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">☰</button>
+      </div>
+    </div>
+
+    <div id="mobileMenu" style="display:none;padding:12px 20px;background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9));border-top:1px solid rgba(0,0,0,0.04)">
+      <nav class="mobile">
+        <a href="#home" style="display:block;padding:10px 0">Home</a>
+        <a href="#shop" style="display:block;padding:10px 0">Shop</a>
+        <a href="#about" style="display:block;padding:10px 0">About</a>
+        <a href="#contact" style="display:block;padding:10px 0">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="hero-left">
+        <h1>Find the scent that turns moments into memories</h1>
+        <p class="muted">Curated perfumes — designer notes, natural essences, and long-lasting sillage. Free shipping on orders over $75.</p>
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="cta" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Bestsellers</button>
+          <a href="#about" style="padding:12px 14px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);">Our Story</a>
+        </div>
+      </div>
+
+      <aside class="hero-right" aria-hidden="false">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="font-weight:700">Bestseller — Rose Amber</div>
+          <div class="price">$89</div>
+        </div>
+        <div class="hero-product">
+          <img src="./scent/front-view-orange-designed-perfume-with-black-purple-cap-isolated-white-floor.jpg" alt="perfume bottle">
+          <div>
+            <div style="font-weight:700">Rose Amber</div>
+            <div class="muted" style="font-size:13px">Warm notes of amber, jasmine, and vanilla — evening wear</div>
+            <div style="margin-top:10px">
+              <button class="add" onclick="openProductModal(1)">View</button>
+              <button class="add" style="background:transparent;border:1px solid var(--accent);color:var(--accent);margin-left:8px" onclick="addToCart(1)">Add</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SHOP -->
+    <section class="section" id="shop">
+      <h2>Shop Our Collection</h2>
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="productGrid" aria-live="polite"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section" id="about">
+      <div style="display:grid;grid-template-columns:1fr 420px;gap:24px;align-items:center">
+        <div>
+          <h2>About Aria fragrances</h2>
+          <p class="muted">We select fine fragrances from sustainable producers and boutique artisans. Every scent is sampled and curated to ensure depth, longevity and character.</p>
+          <ul>
+            <li>Natural & responsibly sourced notes</li>
+            <li>Hand-blended limited editions</li>
+            <li>Free returns within 30 days</li>
+          </ul>
+        </div>
+        <div style="border-radius:16px;overflow:hidden;box-shadow:var(--shadow)">
+          <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="about image">
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section">
+      <h2>What customers say</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        <div class="testimonial">“Luxurious scent and excellent longevity. I wore it for an evening gala and got compliments all night.” — <strong>Tanisha</strong></div>
+        <div class="testimonial">“Beautiful packaging and the sample set helped me decide. Shipping was fast.” — <strong>Daniel</strong></div>
+        <div class="testimonial">“Subtle yet persistent. Perfect for day-to-night.” — <strong>Zoe</strong></div>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="section">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:24px">
+        <div>
+          <h2>Join the scent club</h2>
+          <p class="muted">Get 10% off your first order and early access to limited drops.</p>
+        </div>
+        <form class="newsletter" onsubmit="event.preventDefault();alert('Thanks! We\'ll be in touch.');this.reset();">
+          <input id="search" class="input" type="email" placeholder="Your email" required>
+          <button class="cta" type="submit">Subscribe</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>© <span id="year"></span> Aria Fragrances • All rights reserved</div>
+      <div class="muted">Designed with care • Contact: hello@example.com</div>
+    </div>
+  </footer>
+
+  <!-- CART PANEL -->
+  <aside id="cartPanel" class="cart-panel" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <strong>Your Cart</strong>
+      <button onclick="toggleCart()" aria-label="Close cart">✕</button>
+    </div>
+    <div id="cartItems"></div>
+    <div style="border-top:1px dashed rgba(0,0,0,0.06);padding-top:12px;margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div class="muted" style="font-size:13px">Total</div>
+        <div id="cartTotal" style="font-weight:700">$0.00</div>
+      </div>
+      <div>
+        <button class="add" onclick="checkout()">Checkout</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- PRODUCT MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop" aria-hidden="true" role="dialog">
+    <div class="modal" role="document" aria-modal="true">
+      <div id="modalImage"></div>
+      <div>
+        <h3 id="modalTitle"></h3>
+        <div id="modalPrice" style="margin:12px 0;font-weight:700"></div>
+        <p id="modalDesc" class="muted"></p>
+        <div style="margin-top:16px;display:flex;gap:12px">
+          <button class="add" id="modalAdd">Add to Cart</button>
+          <button class="add" style="background:transparent;border:1px solid var(--accent);color:var(--accent)" onclick="closeModal()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Sample product data ----------
+    const PRODUCTS = [
+      {id:1,name:'Rose Amber',price:89,tag:'Bestseller',desc:'Warm notes of amber, jasmine, and vanilla — evening wear',img:'./scent/front-view-orange-designed-perfume-with-black-purple-cap-isolated-white-floor.jpg'},
+      {id:2,name:'flora 2pm',price:59,tag:'Fresh',desc:'Zesty top notes of bergamot and neroli — bright & energetic',img:'./scent/front-close-view-raspberry-smelling-perfume-inside-flask-purple-surface.jpg'},
+      {id:3,name:'Velvet Oud',price:120,tag:'Luxury',desc:'Deep oud, sandalwood and saffron — rich and long-lasting',img:'./scent/front-view-men-perfume-dried-tree-branch-isolated-dark-red-background-free-space.jpg'},
+      {id:4,name:'Aqua hunt',price:49,tag:'Lush',desc:'Creamy vanilla with soft musk — cozy and comforting',img:'./scent/male-self-care-items-arrangement.jpg'},
+      {id:5,name:'Ocean Mist',price:69,tag:'Fresh',desc:'Marine accords, sea salt and green notes — airy and clean',img:'./scent/black-bottle-alcohol-beverage-table.jpg'},
+      {id:6,name:'Jasmine Dusk',price:79,tag:'Floral',desc:'Full jasmine bouquet with subtle citrus lift — romantic',img:'https://images.unsplash.com/photo-1511988617509-a57c8a288659?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder'},
+      {id:7,name:'Cedar Breeze',price:65,tag:'Woodsy',desc:'Cedar, vetiver and bergamot — natural and grounding',img:'./scent/white-bottle.jpg'},
+      {id:8,name:'Peony Silk',price:54,tag:'Floral',desc:'Soft peony and light musk — daytime elegance',img:'./scent/gold-perfume.jpg'}
+    ];
+
+    // ---------- State ----------
+    let cart = {};
+    let activeFilter = 'All';
+
+    // ---------- Helpers ----------
+    function formatPrice(n){return '$'+n.toFixed(2)}
+
+    // ---------- Render filters and products ----------
+    function getTags(){
+      const tags = new Set(PRODUCTS.map(p=>p.tag));
+      return ['All',...Array.from(tags)];
+    }
+
+    function renderFilters(){
+      const el = document.getElementById('filters'); el.innerHTML = '';
+      getTags().forEach(t=>{
+        const btn = document.createElement('button');
+        btn.className = 'filter'+(t===activeFilter?' active':'');
+        btn.textContent = t;
+        btn.onclick = ()=>{activeFilter=t;renderFilters();renderProducts()};
+        el.appendChild(btn);
+      })
+    }
+
+    function renderProducts(){
+      const grid = document.getElementById('productGrid'); grid.innerHTML = '';
+      const list = PRODUCTS.filter(p=> activeFilter==='All' ? true : p.tag===activeFilter);
+      list.forEach(p=>{
+        const card = document.createElement('article'); card.className='card';
+        card.innerHTML = `
+          <div class="img-wrap"><img src="${p.img}" alt="${p.name}"></div>
+          <h3>${p.name}</h3>
+          <div class="muted" style="font-size:13px">${p.tag}</div>
+          <div class="meta">
+            <div class="price-lg">${formatPrice(p.price)}</div>
+            <div style="display:flex;gap:8px">
+              <button class="add" onclick="openProductModal(${p.id})">View</button>
+              <button class="add" style="background:transparent;border:1px solid var(--accent);color:var(--accent)" onclick="addToCart(${p.id})">Add</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ---------- Cart functions ----------
+    function addToCart(id, qty=1){
+      const p = PRODUCTS.find(x=>x.id===id); if(!p) return;
+      cart[id] = (cart[id] || 0) + qty;
+      updateCartUI();
+      animateAdd();
+    }
+
+    function removeFromCart(id){ delete cart[id]; updateCartUI(); }
+    function changeQty(id, delta){ if(!cart[id]) return; cart[id]=Math.max(0,cart[id]+delta); if(cart[id]===0) delete cart[id]; updateCartUI(); }
+
+    function updateCartUI(){
+      const container = document.getElementById('cartItems'); container.innerHTML='';
+      let total = 0, items=0;
+      Object.keys(cart).forEach(k=>{
+        const id = Number(k); const qty = cart[id];
+        const p = PRODUCTS.find(x=>x.id===id);
+        if(!p) return;
+        items += qty; total += p.price*qty;
+        const div = document.createElement('div'); div.className='cart-item';
+        div.innerHTML = `
+          <img src="${p.img}" alt="${p.name}">
+          <div style="flex:1">
+            <div style="font-weight:700">${p.name}</div>
+            <div class="muted">${formatPrice(p.price)} x ${qty}</div>
+          </div>
+          <div class="cart-actions">
+            <button onclick="changeQty(${id},-1)">−</button>
+            <button onclick="changeQty(${id},1)">+</button>
+            <button onclick="removeFromCart(${id})" title="Remove">✕</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      document.getElementById('cartTotal').textContent = formatPrice(total);
+      const count = document.getElementById('cartCount');
+      if(items>0){count.style.display='inline-block';count.textContent = items}else{count.style.display='none'}
+    }
+
+    function toggleCart(){ const panel = document.getElementById('cartPanel'); const open = panel.classList.toggle('open'); panel.setAttribute('aria-hidden', !open); }
+
+    function checkout(){ if(Object.keys(cart).length===0){alert('Your cart is empty.'); return;} alert('Checkout is a demo. Implement your payment flow.'); }
+
+    // ---------- Modal ----------
+    function openProductModal(id){
+      const p = PRODUCTS.find(x=>x.id===id); if(!p) return;
+      document.getElementById('modalTitle').textContent = p.name;
+      document.getElementById('modalPrice').textContent = formatPrice(p.price);
+      document.getElementById('modalDesc').textContent = p.desc;
+      document.getElementById('modalImage').innerHTML = `<img src="${p.img}" alt="${p.name}" style="border-radius:12px;max-height:420px;width:100%;object-fit:cover">`;
+      const backdrop = document.getElementById('modalBackdrop'); backdrop.classList.add('open'); backdrop.setAttribute('aria-hidden','false');
+      document.getElementById('modalAdd').onclick = ()=>{ addToCart(id); closeModal(); };
+    }
+    function closeModal(){ const b = document.getElementById('modalBackdrop'); b.classList.remove('open'); b.setAttribute('aria-hidden','true'); }
+
+    // close modal by clicking backdrop
+    document.getElementById('modalBackdrop').addEventListener('click', (e)=>{ if(e.target.id==='modalBackdrop') closeModal(); });
+
+    // ---------- Menu ----------
+    document.getElementById('menuBtn').addEventListener('click', ()=>{
+      const btn = document.getElementById('menuBtn'); const menu = document.getElementById('mobileMenu');
+      const open = menu.style.display==='block';
+      menu.style.display = open ? 'none' : 'block';
+      btn.setAttribute('aria-expanded', String(!open));
+    });
+
+    // ---------- Misc ----------
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // small animation for add
+    function animateAdd(){ const btn = document.getElementById('cartBtn'); btn.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:260}); }
+
+    // init
+    renderFilters(); renderProducts(); updateCartUI();
+
+    // expose to window for demo buttons
+    window.addToCart = addToCart; window.openProductModal = openProductModal; window.toggleCart = toggleCart; window.closeModal = closeModal;
+  </script>
+</body>
+</html>
